@@ -1,0 +1,40 @@
+
+name: Solve Puzzle
+
+on:
+  workflow_dispatch:
+    inputs:
+      program:
+        description: "Paste your puzzle input"
+        required: true
+        type: string
+
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Calculate distance
+        env:
+          PROGRAM: ${{ inputs.program }}
+        run: |
+          python3 - <<'PY'
+          import os
+
+          colours = "roygbv"
+          program = os.environ["PROGRAM"].strip()
+
+          position = 0
+          distance = 0
+
+          for instruction in program:
+              target = colours.index(instruction)
+              current = position % 6
+
+              steps = (target - current + 5) % 6 + 1
+
+              position += steps
+              distance += steps
+
+          print(f"Total distance: {distance}")
+          PY
