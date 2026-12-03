@@ -1,0 +1,58 @@
+
+name: Solve Puzzle Part 2
+
+on:
+  workflow_dispatch:
+    inputs:
+      program:
+        description: "Paste your puzzle input"
+        required: true
+        type: string
+
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Calculate maximum distance
+        env:
+          PROGRAM: ${{ inputs.program }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from collections import Counter
+
+          colours = "roygbv"
+          program = os.environ["PROGRAM"].strip()
+
+          if not program or any(c not in colours for c in program):
+              raise ValueError("Invalid puzzle input")
+
+          remaining = Counter(program)
+
+          position = 0
+          total_distance = 0
+
+          while sum(remaining.values()) > 0:
+              best_colour = None
+              best_distance = -1
+
+              for colour in colours:
+                  if remaining[colour] == 0:
+                      continue
+
+                  target = colours.index(colour)
+                  current = position % 6
+
+                  distance = (target - current + 5) % 6 + 1
+
+                  if distance > best_distance:
+                      best_distance = distance
+                      best_colour = colour
+
+              position += best_distance
+              total_distance += best_distance
+              remaining[best_colour] -= 1
+
+          print("Maximum distance:", total_distance)
+          PY
