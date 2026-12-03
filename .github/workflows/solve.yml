@@ -1,5 +1,5 @@
 
-name: Solve Puzzle
+name: Solve Puzzle Part 1
 
 on:
   workflow_dispatch:
